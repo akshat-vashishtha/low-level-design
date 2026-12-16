@@ -1,5 +1,7 @@
 package org.learning.designpatterns.behavioral;
 
+import java.util.NoSuchElementException;
+
 public class IteratorDemo {
 
     public static void main(String[] args) {
@@ -7,36 +9,33 @@ public class IteratorDemo {
         Song perfect = new Song("Perfect");
         Song shapeOfYou = new Song("Shape of You");
 
-        CollectionIterable collectionIterable = new Playlist(5);
-        collectionIterable.addElement(believer);
-        collectionIterable.addElement(perfect);
-        collectionIterable.addElement(shapeOfYou);
+        Playlist playlist = new Playlist(5);
+        playlist.addSong(believer);
+        playlist.addSong(perfect);
+        playlist.addSong(shapeOfYou);
 
-        CollectionIterator iterator = collectionIterable.iterator();
+        CollectionIterator<Song> iterator = playlist.iterator();
 
         while (iterator.hasNext()) {
-            Song song = (Song)iterator.next();
+            Song song = iterator.next();
             System.out.println(song.getName());
         }
     }
 
 }
 
-interface CollectionIterator {
-        boolean hasNext();
-        Object next();
+interface CollectionIterator<T> {
+    boolean hasNext();
+    T next();
 }
 
-interface CollectionIterable {
-    CollectionIterator iterator();
-    Object getElement(int index);
-    int size();
-     void addElement(Object object);
+interface CollectionIterable<T> {
+    CollectionIterator<T> iterator();
 }
 
 class Song {
 
-    private String name;
+    private final String name;
 
     public Song(String name) {
         this.name = name;
@@ -47,68 +46,45 @@ class Song {
     }
 }
 
-class Playlist implements CollectionIterable {
+class Playlist implements CollectionIterable<Song> {
 
-    private Song[] songs;
-    private int capacity;
+    private final Song[] songs;
+    private final int capacity;
     private int currentSize;
 
     public Playlist(int capacity) {
-        songs = new Song[capacity];
+        this.songs = new Song[capacity];
         this.capacity = capacity;
     }
 
-    @Override
-    public void addElement(Object song) {
+    public void addSong(Song song) {
         if (currentSize == capacity) {
             throw new IllegalStateException("Playlist is full");
         }
-        songs[currentSize] = (Song) song;
-        currentSize++;
-    }
-
-    public Song[] getSongs() {
-        return songs;
+        songs[currentSize++] = song;
     }
 
     @Override
-    public CollectionIterator iterator() {
-        return new PlaylistIterator(this);
+    public CollectionIterator<Song> iterator() {
+        return new PlaylistIterator();
     }
 
-    @Override
-    public Object getElement(int index) {
-        return songs[index];
-    }
+    private class PlaylistIterator implements CollectionIterator<Song> {
 
-    @Override
-    public int size() {
-        return currentSize;
-    }
+        private int position = 0;
 
-}
-
-class PlaylistIterator implements CollectionIterator {
-
-    private CollectionIterable collectionIterable;
-    private int position;
-
-    public PlaylistIterator(CollectionIterable collectionIterable) {
-        this.collectionIterable = collectionIterable;
-        this.position = 0;
-    }
-
-    @Override
-    public boolean hasNext() {
-        return position < collectionIterable.size();
-    }
-
-    @Override
-    public Object next() {
-        if (!hasNext()) {
-            throw new IllegalStateException("No more elements available");
+        @Override
+        public boolean hasNext() {
+            return position < currentSize;
         }
-        return collectionIterable.getElement(position++);
+
+        @Override
+        public Song next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException("No more elements available");
+            }
+            return songs[position++];
+        }
     }
 }
 

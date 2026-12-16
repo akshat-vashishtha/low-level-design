@@ -16,7 +16,7 @@ public class CommandDemo {
 
         OrderProcessor processor = new OrderProcessor();
         for (Command command : commandList) {
-            command.execute();
+            processor.process(command);
         }
     }
 
@@ -50,7 +50,7 @@ interface Command {
 
 class ProcessPaymentCommand implements Command {
 
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
 
     public ProcessPaymentCommand(PaymentService paymentService) {
         this.paymentService = paymentService;
@@ -65,7 +65,7 @@ class ProcessPaymentCommand implements Command {
 
 class UpdateInventoryCommand implements Command {
 
-    private InventoryService inventoryService;
+    private final InventoryService inventoryService;
 
     public UpdateInventoryCommand(InventoryService inventoryService) {
         this.inventoryService = inventoryService;
@@ -80,7 +80,7 @@ class UpdateInventoryCommand implements Command {
 
 class SendConfirmationCommand implements Command {
 
-    private NotificationService notificationService;
+    private final NotificationService notificationService;
 
     public SendConfirmationCommand(NotificationService notificationService) {
         this.notificationService = notificationService;

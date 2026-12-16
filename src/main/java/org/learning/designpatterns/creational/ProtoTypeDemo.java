@@ -4,7 +4,7 @@ public class ProtoTypeDemo {
 
     public static void main(String[] args) {
         Book originalBook = new Book(1, "23-11-2005", new Author("Robert Frost"));
-        Book protoTypeBook = new Book(originalBook);
+        Book protoTypeBook = originalBook.copy();
         //protoTypeBook.getAuthor().setName("Sahil");
 
         System.out.println("Original Book :: " + originalBook);
@@ -13,7 +13,11 @@ public class ProtoTypeDemo {
 
 }
 
-class Book {
+interface Prototype<T> {
+    T copy();
+}
+
+class Book implements Prototype<Book> {
 
     private int id;
     private String publishedDate;
@@ -28,8 +32,12 @@ class Book {
     public Book(Book book) {
         this.id = book.getId();
         this.publishedDate = book.getPublishedDate();
-        this.author = new Author(book.getAuthor().getName());// Deep Copy
-       // this.author = book.getAuthor(); // shallow Copy
+        this.author = book.getAuthor().copy(); // Deep Copy
+    }
+
+    @Override
+    public Book copy() {
+        return new Book(this);
     }
 
     public int getId() {
@@ -66,7 +74,7 @@ class Book {
     }
 }
 
-class Author {
+class Author implements Prototype<Author> {
 
     private String name;
 
@@ -80,5 +88,10 @@ class Author {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @Override
+    public Author copy() {
+        return new Author(this.name);
     }
 }
